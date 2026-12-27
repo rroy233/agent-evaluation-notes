@@ -60,8 +60,6 @@ End-to-end evaluation therefore mainly identifies **whether overall performance 
 
 Process evaluation also does not need to be decomposed into very fine-grained categories from the beginning. A suite can first be built around end-to-end tasks and a small number of core modules. When real experiments produce the situation “we know overall performance has worsened, but we still cannot identify the cause,” the evaluation can then be decomposed further. Over time, this may produce more specific process evals for the knowledge base, retrieval, tool calls, and so on[2]. Layering exists to support diagnosis, not to establish a complex classification scheme in advance.
 
-
-
 ### 4.2.3 Task Composition and Coverage
 
 When building the initial evaluation suite, there is no need to pursue a large number of tasks immediately. Priority can be given to core behaviors that developers repeatedly inspect manually before launch, failures already observed in real usage, and tasks with high impact[1]. In the early stages, a relatively small, clearly targeted task set is enough to produce useful feedback, and the suite can then expand gradually as new issues emerge during development and real-world use[1][6]. The number of tasks itself is therefore not the objective; the real question is whether the most important current capabilities and risks are represented in the suite.
@@ -117,7 +115,7 @@ After environment data or business rules change, it is necessary to reconfirm th
 
 ### 4.3.3 Experiment Records
 
-Experiment records should link at least five kinds of information: the <u>data item</u>, <u>execution record</u>, <u>final state</u>, <u>individual scores</u>, and <u>Agent configuration together with runtime information such as cost and latency</u>. Cost records the resources consumed by one run, while latency records the elapsed time from task start to completion[4][7].
+Experiment records should link at least five kinds of information: the **data item**, **execution record**, **final state**, **individual scores**, and **Agent configuration together with runtime information such as cost and latency**. Cost records the resources consumed by one run, while latency records the elapsed time from task start to completion[4][7].
 
 The experiment record should ultimately support a complete traceability path:
 
@@ -172,8 +170,6 @@ The first step is to open the corresponding execution record and Trace and inspe
 The second step is to distinguish the nature of the failure. At minimum, three cases should be separated: **Agent execution failure, a problem in the task or environment itself, and grader misclassification**[1][7]. For example, a reasonable paraphrase rejected by string matching may indicate that the grader is too rigid, while a fluent-looking response that contains unsupported claims is still an Agent failure[7]. The purpose of review is to avoid collapsing all of these cases into the same generic “failure” label.
 
 If the problem comes from the task, environment, or grader, the corresponding evaluation condition should be corrected first, and then the affected samples should be rerun. In particular, after a grader is modified, only re-evaluating the candidate version is insufficient; both the baseline and candidate must be rescored with the new grader. Otherwise, the two sides are still being judged under different standards and cannot be compared directly[7].
-
-
 
 ## 4.6 Release Policy
 

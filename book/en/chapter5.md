@@ -54,7 +54,7 @@ Collected samples do not yet prove anything. A production case must first be jud
 
 ### 5.3.1 Good Cases and Bad Cases
 
-A positive case (`Good Case`) is a production sample that meets the expected quality standard and records acceptable results and behavior. A negative case (`Bad Case`) is a production sample that violates success criteria, exposes risk, or triggers negative user feedback[6][2].
+A positive case (`Good Case`) is a production sample that meets the expected quality standard and records acceptable results and behavior. A negative case (`Bad Case`) is a production sample that violates success criteria, exposes risk, or triggers negative user feedback[2][6].
 
 The two types of cases serve asymmetric purposes. The value of negative cases is the most direct: they readily expose capability boundaries and system weaknesses. The logic is simple—every mistake that has happened once should not happen a second time[2][6]. The value of positive cases is more often underestimated. A negative case only shows what is unacceptable; it does not show what level counts as acceptable. Without a collection of positive samples, quality discussions become subjective, whereas with them, “this is the level we want” becomes something concrete that the team can point to[2].
 
@@ -101,7 +101,7 @@ The first path is Agent-performance iteration, where the object being optimized 
 
 ## 5.4 Converting Cases into Regression Tasks
 
-Confirmed cases still contain production-specific accidental conditions and cannot be used directly as tests. Regression-task conversion rewrites them into tasks that can run independently and be judged repeatedly, turning a one-time production problem into offline evidence that can be executed again and again[1][5][4]. This is the most concentrated investment point in the entire pipeline: the quality of the conversion determines whether the case protects capability afterward or merely creates noise.
+Confirmed cases still contain production-specific accidental conditions and cannot be used directly as tests. Regression-task conversion rewrites them into tasks that can run independently and be judged repeatedly, turning a one-time production problem into offline evidence that can be executed again and again[1][4][5]. This is the most concentrated investment point in the entire pipeline: the quality of the conversion determines whether the case protects capability afterward or merely creates noise.
 
 ### 5.4.1 Reconstructing the Task Specification
 

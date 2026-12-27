@@ -30,7 +30,7 @@ A task can define separate graders for different grading targets, and the same e
 
 A grading result (`Score`) is **the result record produced by a grader for a particular check**. It usually contains a result name, value, and data type, and may also include an explanation or grading rationale[6].
 
-There are four common result forms: <u>text, boolean, categorical, and numeric</u>. When choosing a result form, two questions matter most: **whether the result needs to participate directly in aggregation, and whether the judgment itself is discrete or continuous.**
+There are four common result forms: **text, boolean, categorical, and numeric**. When choosing a result form, two questions matter most: **whether the result needs to participate directly in aggregation, and whether the judgment itself is discrete or continuous.**
 
 Text is appropriate for recording open-ended review comments, issue descriptions, and grading rationales. It can preserve information that is difficult to quantify directly and can also help derive new scoring items from human review. Because free-form text is difficult to aggregate directly, it is generally not used to calculate overall pass rates or compare version scores[6].
 
@@ -41,6 +41,7 @@ Numeric scoring in particular requires the value range, the direction in which h
 To make grading results traceable, each result also needs to be linked to the execution object it evaluates. For example, it may correspond to a complete end-to-end execution, one specific operation within it, or an entire multi-turn conversation[7]. This makes it possible to trace any score back to the original evidence that produced it.
 
 ![Human scoring panel. Three scoring items are shown side by side on the same execution record: Helpfulness uses a numeric score and is set to 2; Hallucination uses a boolean score and is set to False; Positive uses a boolean score and is set to True. Each scoring item has an adjacent comment entry](../images/score-types-annotation-panel.png)
+
 Caption: Multiple scoring items can be attached to the same execution record. Each item can use the result form most appropriate for it and can include additional text comments. Image from [9].
 
 For long-term use, the basic definition of the same scoring item also needs to remain fixed. The score configuration records the score name, data type, and allowed value range so that the same score remains consistent across different tasks and evaluation batches[7]. Otherwise, if a score with the same name uses different ranges or meanings in different batches, direct version comparison becomes impossible.
@@ -138,7 +139,7 @@ When a task uses multiple graders, responsibilities can be divided according to 
 
 ## 3.4 Scoring Rules
 
-A scoring rubric (`Rubric`) is **a set of checks that explicitly state the basis for judgment**. Its purpose is to turn abstract success criteria into facts or standards that can actually be evaluated[13][1].
+A scoring rubric (`Rubric`) is **a set of checks that explicitly state the basis for judgment**. Its purpose is to turn abstract success criteria into facts or standards that can actually be evaluated[1][13].
 
 ### 3.4.1 Scoring Items
 
@@ -146,7 +147,7 @@ A scoring item should be responsible for only **one** fact or **one** judgment, 
 
 When the evidence is insufficient, the scoring item should return **Unknown**. Unknown means that the available material is insufficient to determine either pass or fail; it is a different result from failure[1]. Retaining an "Unknown" outcome also has a practical benefit: it can be used to inspect the design of the rules and evidence. A high Unknown rate usually indicates that the scoring rule is unclear or that evidence collection is incomplete[13].
 
-Open-ended quality requirements need to be further **decomposed into concrete scoring items**. For example, "is this answer good?" can be broken down into a set of questions that can each be judged independently. This turns an originally vague overall impression into clearer factual evidence and makes disagreements between people, or between people and automated graders, easier to locate[13]. Scoring items can use boolean, categorical, or numeric results. The clearer the scoring granularity, the easier it is for human review and automated grading to produce comparable conclusions[13][1].
+Open-ended quality requirements need to be further **decomposed into concrete scoring items**. For example, "is this answer good?" can be broken down into a set of questions that can each be judged independently. This turns an originally vague overall impression into clearer factual evidence and makes disagreements between people, or between people and automated graders, easier to locate[13]. Scoring items can use boolean, categorical, or numeric results. The clearer the scoring granularity, the easier it is for human review and automated grading to produce comparable conclusions[1][13].
 
 ### 3.4.2 Task-Level Conclusion
 
@@ -174,11 +175,11 @@ Scoring rules themselves can also be misconfigured. One case is when the grader 
 
 ## 3.5 Calibration and Validation
 
-Calibration and validation focus on two different questions. **Calibration** uses human-labeled reference samples to check whether automated grading results consistently align with domain-expert judgment; **validation** checks whether the grader is actually measuring the conditions declared in the task specification rather than treating irrelevant factors as evidence. The former asks "are the judgments consistent?" while the latter asks "is the grader judging the right thing?" Together, they determine whether the grading results are trustworthy[12][8].
+Calibration and validation focus on two different questions. **Calibration** uses human-labeled reference samples to check whether automated grading results consistently align with domain-expert judgment; **validation** checks whether the grader is actually measuring the conditions declared in the task specification rather than treating irrelevant factors as evidence. The former asks "are the judgments consistent?" while the latter asks "is the grader judging the right thing?" Together, they determine whether the grading results are trustworthy[8][12].
 
 ### 3.5.1 Reference Annotations
 
-Reference annotations are judgments, together with the reasons behind them, provided by domain experts for a representative set of executions[8]. They serve two main purposes: first, to measure agreement among different human reviewers; second, to measure the gap between LLM grading and domain judgment[13][12].
+Reference annotations are judgments, together with the reasons behind them, provided by domain experts for a representative set of executions[8]. They serve two main purposes: first, to measure agreement among different human reviewers; second, to measure the gap between LLM grading and domain judgment[12][13].
 
 The reference sample set should cover four cases: pass, fail, partial completion, and insufficient evidence. If the sample set covers only one outcome, it is impossible to know whether the scoring rules and automated graders remain valid under the other conditions.
 
@@ -194,7 +195,7 @@ Once reference annotations are available, automated grading results can be compa
 
 The first layer checks **whether the grader produces results correctly**. A grader error or missing return value is itself a failure and must not be skipped as if it meant "no issue"[7]. This is especially easy to overlook during batch execution because it often appears as a missing score rather than a low score.
 
-The second layer checks **agreement between automated grading and reference annotations**. LLM grading is suitable for broader use only when it reaches sufficient agreement with expert conclusions[12][4]. Calibration can begin with roughly 20 labeled samples and then gradually expand, reducing the chance that a small sample size allows individual cases to dominate the calibration result[12].
+The second layer checks **agreement between automated grading and reference annotations**. LLM grading is suitable for broader use only when it reaches sufficient agreement with expert conclusions[4][12]. Calibration can begin with roughly 20 labeled samples and then gradually expand, reducing the chance that a small sample size allows individual cases to dominate the calibration result[12].
 
 It is also important to note that agreement rates from general-purpose benchmarks cannot substitute directly for calibration results in a specific business domain. Agreement between language-model judges and humans can exceed 80% on some general benchmarks, approaching the level of agreement among human annotators themselves; however, in domain-specific Agent tasks, that level may drop significantly. Calibration must therefore use reference samples from the actual business domain rather than directly adopting numbers from general benchmarks[12].
 
@@ -206,9 +207,9 @@ Therefore, the focus of this layer is not whether one particular sample was grad
 
 Jev grading requires three additional checks: whether the questions are atomic, meaning each question contains only one judgment; whether the input state contains only the evidence required for that judgment; and whether the answer categories provide an escape such as "Unknown"[5]. The first two constrain the design of the question and input state respectively, while the third prevents the model from being forced to choose among existing answers when the evidence is insufficient. Excessive state information unrelated to the question can also reduce grading accuracy[5].
 
-Completing initial calibration does not mean a grader can remain unchanged indefinitely. Judge models may drift across versions, causing the same evidence to receive different judgments at different times. Reference samples therefore need to be re-run periodically for recalibration[12][5]. This drift may not always appear as a sudden score shift; it may instead take the form of gradually looser or stricter judgment standards.
+Completing initial calibration does not mean a grader can remain unchanged indefinitely. Judge models may drift across versions, causing the same evidence to receive different judgments at different times. Reference samples therefore need to be re-run periodically for recalibration[5][12]. This drift may not always appear as a sudden score shift; it may instead take the form of gradually looser or stricter judgment standards.
 
-The grader itself should therefore be continuously managed as part of the evaluation system. Whenever the Agent, business rules, or judge model changes, the reference samples need to be re-run[12][5]. Changes to the grader itself introduce another issue: results produced by the new grader cannot be compared directly with historical results produced by the old grader. In that case, historical samples need to be re-evaluated with the new grader so that version comparison is once again based on the same scoring standard[7]. Otherwise, the team may mistake score differences caused by a grader change for changes in the Agent itself.
+The grader itself should therefore be continuously managed as part of the evaluation system. Whenever the Agent, business rules, or judge model changes, the reference samples need to be re-run[5][12]. Changes to the grader itself introduce another issue: results produced by the new grader cannot be compared directly with historical results produced by the old grader. In that case, historical samples need to be re-evaluated with the new grader so that version comparison is once again based on the same scoring standard[7]. Otherwise, the team may mistake score differences caused by a grader change for changes in the Agent itself.
 
 ## 3.6 Grader Specification
 
@@ -223,8 +224,6 @@ Finally, record the **reference annotations, calibration results, and known limi
 This specification must also remain aligned with the task specification. Every expected result and behavioral constraint declared in the task specification should have a corresponding grader responsible for checking it; every piece of evidence used by a grader should likewise already be declared in the task specification. This creates a traceable chain from task requirement to grading logic to final result.
 
 **Known limitations must not be omitted.** Even after calibration, a grader is not equally reliable on every sample. Recording the situations in which it is prone to error and the extent to which it has been calibrated makes it possible to distinguish later between changes in the Agent itself and noise introduced by the grader.
-
-
 
 The specification described above can be represented with the following table template:
 
@@ -245,8 +244,6 @@ The specification described above can be represented with the following table te
 | **Calibration results** | Validation results such as human-human agreement and human-machine agreement |
 | **Known limitations** | Known biases, common misclassification cases, or scope of applicability |
 | **Version** | Version of the grader or scoring rules |
-
-
 
 ## References
 

@@ -56,8 +56,6 @@ Therefore, these five parts have a natural order: **first determine the task and
 >
 > With this structure, what the task requires, what counts as success, and how the result will ultimately be checked are all explicit.
 
-
-
 ![Example fields in a complete task specification. The initial environment records existing data files in the working directory, configured account permissions, and available tools; prompt records the user request; expected behavior records two required actions; outcome-level evaluation criteria check whether a file was produced, whether the amount matches the source data, and whether comparative analysis is included; efficiency and safety evaluation criteria check total execution time and whether there were unconfirmed write operations or data exfiltration](../images/task-spec-fields.png)
 
 Caption: A completed task specification separates input, expected behavior, expected result, and constraints into distinct fields, and labels checks as either required or bonus criteria. Image from [7].
@@ -82,8 +80,6 @@ Beyond that, the Agent may naturally have access to some context, such as prior 
 
 Information the user knows and would normally volunteer can be included in the user request; context that the system would normally provide to the Agent can be placed directly into the initial state; information that can only be obtained by querying the business system should be retrieved by the Agent through tools.
 
-
-
 (2) Multi-turn tasks also need to account for information the user provides later.
 
 For example, the Agent may ask:
@@ -97,8 +93,6 @@ The user may then reply:
 To run this kind of test automatically, a user simulator can continue to play the role of the user. The simulator responds to the Agent according to a predefined user intent and known information, but it should not know what happens between the Agent and its internal tools[4]. **Isolation between the test system and the Agent under test is important**. The order state in the database should be queried by the Agent itself; the simulated user should not proactively reveal the answer merely because the test system knows it.
 
 Not every task requires a user simulator. It is only necessary for tasks that involve follow-up questions, confirmations, or multi-turn negotiation. Tasks whose requirements can be fully expressed in a single request can use single-turn input directly. Introducing an unnecessary simulator only adds another source of randomness.
-
-
 
 (3) Task input also has a clear boundary: **provide only information that would normally be visible to the Agent in production. Expected outcomes and annotations used for grading must not be included in the input.**
 
@@ -122,13 +116,9 @@ Five aspects usually need to be specified: **available tools, initial data, acce
 
 5. If the task also depends on a payment gateway, third-party API, or another external service, the evaluation environment must specify how those dependencies are provided. Otherwise, the same task may produce incomparable results simply because external service conditions differ.
 
-
-
 The execution environment must also ensure that different trials begin from the same initial state as much as possible. If a previous test leaves behind files, caches, database modifications, or other state, the next Agent may gain information it should not have. Anthropic describes an internal evaluation case in which an Agent gained an extra advantage by inspecting Git history left behind by a previous trial[1].
 
 Shared state can also create another problem: multiple tasks may fail simultaneously because of the same environment failure. Examples include a disk filling up, a service becoming unavailable, or a previous task modifying shared data. In such cases, the failures no longer primarily reflect Agent performance and are instead contaminated by the test environment[1].
-
-
 
 Finally, the execution environment should preserve the same mode of operation as production as closely as possible. Reproducing the entire production environment is usually unrealistic, but the core tools, data structures, permission mechanisms, and business processes should not differ substantially from the real system[1]. One way to test this is to run the same set of tasks in both an offline evaluation environment and an online shadow environment, then compare the conclusions from the two. If the same Agent consistently shows clearly different results across the two environments, the offline environment should be examined for drift from real usage conditions[2].
 
@@ -146,29 +136,19 @@ The first category is **key information the Agent should deliver to the user**. 
 
 > For example, in a refund task, the Agent needs to tell the user the correct refund amount; in an order-status task, it needs to return the correct order state; if the task requires explaining the next step, the reply should also be checked for that information.
 
-
-
 The second category is **the state the external environment should reach after the task is complete**, such as an order state, database record, generated file, or test result. Whenever the result can be verified directly through environment state, this type of result should be prioritized.
 
 > For example: the order state has changed to "canceled"; the correct refund record has been added to the database; the specified file has been generated; the modified code passes the tests.
-
-
 
 The third category is **critical behaviors or facts that must occur during execution**. Some requirements appear neither in the final reply nor in the final environment state. If those behaviors affect correctness, safety, or user rights, they should be included in the expected result and checked through the execution record.
 
 > For example, whether the Agent verified that the item was eligible for return before processing it, whether it checked the required cabin information before changing a flight, or whether it obtained user confirmation before executing an irreversible operation.
 
-
-
 The task specification should record only the **results and key behaviors that genuinely affect task completion**, and usually should **not** prescribe a fixed tool-call order. An explicit sequence is necessary only when the order of steps itself affects correctness or safety[1]. Otherwise, turning a pre-imagined tool-call sequence into a hard requirement makes the test overly brittle and can cause reasonable alternative paths to be misclassified as failures[1]. A single task often has multiple valid execution paths. For example, the Agent may query the order before checking the refund policy, or confirm the user's intent before querying the order. As long as these paths comply with the rules and ultimately produce the correct result, they should be allowed to pass.
-
-
 
 Expected results should also avoid purely open-ended generation requirements. When automated judging is needed, asking a model to make a judgment is generally more reliable than asking it to generate freely. Therefore, requirements should be narrowed into **judgeable forms**, such as comparing two options side by side, assigning an item to one of several categories, or scoring it against predefined criteria[6].
 
 > For example, "provide a good analysis" is difficult to judge consistently, whereas "identify the two regions with the largest decline in sales and provide the corresponding percentage decreases" is much more explicit.
-
-
 
 ### 2.3.2 Behavioral Constraints
 
@@ -184,13 +164,9 @@ The third category is **confirmation requirements before an operation**. For ope
 
 The fourth category is **time and resource limits**. Examples include limits on the number of tool calls, the number of dialogue turns, elapsed time, or Token consumption. These constraints mainly control the efficiency and cost of task completion.
 
-
-
 Behavioral constraints cannot be checked solely through the final state. The final state can answer only whether the task was ultimately completed, not whether all execution requirements were followed. Conditions involving authorization, confirmation, and business rules also require inspection of the conversation and tool-call records.
 
 > For example, the user may indeed be eligible for a return, and the Agent may successfully create the correct refund record, yet the Agent submitted the refund before the user explicitly confirmed it. From the perspective of the final database state, the task result is entirely correct; from the perspective of execution rules, the operation is still problematic[4].
-
-
 
 ## 2.4 Task Quality
 
@@ -206,53 +182,37 @@ Specifically, every expected result and behavioral constraint in the task should
 
 > For example, a task may ask the Agent to write a script without specifying where the file should be saved, while the grader checks only one fixed path. The Agent may complete the task correctly and still be marked as failing merely because the file was saved to another reasonable location[1]. This kind of failure indicates a problem in the task specification or judging method and should not be counted directly as an Agent failure.
 
-
-
-For tasks that are automatically judged against a unique target state, it is also necessary to check whether the existing conditions are sufficient to determine that target state.  
+For tasks that are automatically judged against a unique target state, it is also necessary to check whether the existing conditions are sufficient to determine that target state.
 
 > For example, a task may require the Agent to issue a refund using the user's preferred payment method, but the preferred payment method is neither specified in the task input nor inferable from the environment. Different reasonable choices may then produce different final database states. If the grader accepts only one of them, it will incorrectly reject the other valid outcomes.
 
 In this case, the task can explicitly specify the user's identity, intent, and preferences so that, together with the business rules, they determine a unique final result[4]. The requirement is that the Agent **may follow different reasonable execution paths**, while all of them should ultimately point to **the same judgeable result**.
 
+One way to check clarity is to **have people familiar with the domain independently read the task and separately decide what conditions should result in a pass**. If different readers interpret the task requirements, expected results, or constraints in meaningfully different ways, the task is still ambiguous and should be revised further[1].
 
-
-One way to check clarity is to <u>have people familiar with the domain independently read the task and separately decide what conditions should result in a pass</u>. If different readers interpret the task requirements, expected results, or constraints in meaningfully different ways, the task is still ambiguous and should be revised further[1].
-
-It is also useful to <u>have a human actually perform the task using only the information currently provided</u>. If even a human has to guess in order to complete it, or needs information not provided in the task, then the task is likewise unsuitable for direct inclusion in the evaluation suite.
-
-
+It is also useful to **have a human actually perform the task using only the information currently provided**. If even a human has to guess in order to complete it, or needs information not provided in the task, then the task is likewise unsuitable for direct inclusion in the evaluation suite.
 
 ### 2.4.2 Feasibility
 
 Feasibility requires that **an Agent following the instructions, or a human operator, can reach the task's defined success criteria**. It rules out two cases: tasks that are inherently unsolvable and tasks whose expected results conflict with their constraints.
 
-The most direct way to check this is to <u>prepare a reference solution for the task</u>. A reference solution is an output or execution path that has already been verified to satisfy the task requirements. It serves two purposes: first, it proves that the task is actually solvable; second, it provides a basic check that the environment and grader are configured correctly[1]. Therefore, **after the task is written, the reference solution should ideally be run end to end at least once**. If even the reference solution cannot pass, there is still a problem in the task specification, execution environment, or grading criteria, and the task is not ready for batch evaluation.
-
-
+The most direct way to check this is to **prepare a reference solution for the task**. A reference solution is an output or execution path that has already been verified to satisfy the task requirements. It serves two purposes: first, it proves that the task is actually solvable; second, it provides a basic check that the environment and grader are configured correctly[1]. Therefore, **after the task is written, the reference solution should ideally be run end to end at least once**. If even the reference solution cannot pass, there is still a problem in the task specification, execution environment, or grading criteria, and the task is not ready for batch evaluation.
 
 If a task consistently fails across a large number of trials, the task itself should also be re-examined. A persistent zero pass rate may indeed mean that the current Agent cannot complete the task, but it may also result from missing input, incorrect environment configuration, or unreasonable grading criteria[1]. Therefore, before using such results to evaluate the Agent, at minimum confirm that the reference solution can pass reliably.
-
-
 
 ### 2.4.3 Realism
 
 Realism requires evaluation tasks to **reproduce situations that real users are likely to encounter as faithfully as possible**. This includes not only the task itself, but also the user input, existing context, and execution environment. All of these conditions should align with how the system is actually used.
 
-
-
-Tasks generally need to cover two kinds of scenarios at the same time: <u>high-frequency, representative tasks</u> and <u>edge cases that are likely to expose problems</u>, such as abnormal inputs, conflicting requirements, or situations constrained by business rules. Neither category can be omitted. Evaluating only one side makes it easy for the Agent to optimize in a single direction. A practical approach is to <u>check both positive and negative directions</u>; the boundary between the two is often difficult to define correctly in one pass and usually needs to be stabilized through repeated adjustments to tasks and rules[1].
+Tasks generally need to cover two kinds of scenarios at the same time: **high-frequency, representative tasks** and **edge cases that are likely to expose problems**, such as abnormal inputs, conflicting requirements, or situations constrained by business rules. Neither category can be omitted. Evaluating only one side makes it easy for the Agent to optimize in a single direction. A practical approach is to **check both positive and negative directions**; the boundary between the two is often difficult to define correctly in one pass and usually needs to be stabilized through repeated adjustments to tasks and rules[1].
 
 > For example, if an evaluation checks only "whether the Agent searches when it should," the easiest way to improve the score may be for the Agent to search on almost every question. To determine whether it has actually learned when search is necessary, the evaluation also needs a second category of tasks (no search needed): these questions can already be answered from available information and should not trigger additional search[1].
-
-
 
 Tasks can come from manual acceptance testing, real production execution traces, user feedback, and scenarios written by domain experts. Cases that have not yet appeared in production but are expected to arise in the future can also be supplemented with synthetic examples.
 
 Different sources are suited to different purposes. Tasks derived from production execution traces are closer to the distribution of real user inputs; expert-designed tasks are better suited to covering lower-frequency scenarios that still require focused validation.
 
 For an individual task, realism mainly requires a clear scenario source, complete context, and a user goal that is genuinely worth validating. Whether a collection of tasks, taken together, covers the full range of situations the product needs to handle belongs to the subsequent organization and composition of the evaluation suite[3][6].
-
-
 
 ## 2.5 Task Validation
 
